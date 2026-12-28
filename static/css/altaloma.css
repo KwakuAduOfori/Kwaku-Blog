@@ -197,7 +197,9 @@ a.img-frame:hover img { transform: scale(1.03); }
 
 /* Featured (newest) post */
 .featured { margin-bottom: 6rem; }
-.featured-img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+/* Show the whole photo in its own shape instead of cropping to the middle */
+.featured .img-frame { width: fit-content; max-width: 100%; }
+.featured-img { display: block; max-width: 100%; height: auto; max-height: 80vh; }
 .featured-title { font-size: clamp(2.6rem, 4.5vw, 4rem); line-height: 0.95; margin-bottom: 1rem; }
 .featured-title a, .post-item h3 a { text-decoration: none; }
 .featured-title a:hover, .post-item h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
@@ -326,20 +328,23 @@ a.img-frame:hover { box-shadow: var(--shadow-photo-hover); transform: translateY
   .featured { margin-bottom: 3rem; }
   .featured-title { font-size: 2.2rem; }
 
-  /* Two posts per row: smaller text so each column fits */
   .post-grid { padding-top: 2rem; }
-  .post-item h3 { font-size: 1.35rem; line-height: 1.1; }
-  .post-item .subtitle { font-size: 0.95rem; line-height: 1.45; }
-  .post-item .meta-line { font-size: 0.62rem; letter-spacing: 0.06em; }
-
-  .post-item h3 { margin-bottom: 0.4rem; }
-  .post-item .subtitle { margin-bottom: 0.6rem; }
+  .post-item h3 { font-size: 2.2rem; }
 
   /* Shorter photos at the top of pages, so the text below shows sooner */
   .hero-img { aspect-ratio: 4 / 3; }
 
   /* Green band */
   .band { padding: 3.5rem 0; }
+}
+
+/* One post per row: photos fill the width and keep their own shape (only very tall ones get trimmed) */
+@media (max-width: 991px) {
+  .featured .img-frame { width: 100%; }
+  .featured-img, .post-item .card-img {
+    display: block; width: 100%; height: auto;
+    aspect-ratio: auto; max-height: 125vw; object-fit: cover;
+  }
 }
 
 /* The Clean Blog theme (styles.css) adds 30px above every <p>; remove it in the post list */
