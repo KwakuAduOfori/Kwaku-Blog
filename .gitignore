@@ -1,0 +1,11 @@
+# Secrets: never upload these
+.env
+
+# Pictures people upload, and the local database
+static/uploads/
+instance/
+
+# Python / PyCharm clutter
+.venv/
+__pycache__/
+.idea/

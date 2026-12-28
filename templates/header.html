@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    {# Each page sets page_title at its top, e.g. about.html sets it to "About".
+       The browser tab then shows "About · Kwaku's Blog". The home page just shows "Kwaku's Blog". #}
+    <title>{% if page_title %}{{ page_title }} · {% endif %}Kwaku's Blog</title>
+    <!-- Tells the CSS that JavaScript is on, so the fade-in effects can hide things until they animate in.
+         (If JavaScript is off, nothing gets hidden.) -->
+    <script>document.documentElement.classList.add("js");</script>
+    {% block styles %}
+    <!-- Load Bootstrap-Flask CSS here -->
+    {{ bootstrap.load_css() }}
+    <!-- ?v=2 forces browsers to fetch the new icon instead of a cached old one. Bump it if you change the icon again. -->
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='assets/favicon-k-32.png') }}" />
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='assets/favicon-k-192.png') }}" />
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='assets/favicon.ico') }}?v=2" />
+    <!-- Icon used when someone saves the site to their phone's home screen -->
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='assets/apple-touch-icon.png') }}?v=2" />
+    <!-- Font Awesome icons (free version)-->
+    <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
+    <!-- Google fonts: Bodoni Moda (headings, fashion-magazine serif with an italic for accents)
+         and Familjen Grotesk (everything else) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,500;1,400&family=Familjen+Grotesk:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Core theme CSS (includes Bootstrap)-->
+    <link href="{{ url_for('static', filename='css/styles.css') }}" rel="stylesheet" />
+    <!-- Our own look, loaded last so it wins over styles.css -->
+    <link href="{{ url_for('static', filename='css/altaloma.css') }}" rel="stylesheet" />
+    {% endblock %}
+  </head>
+  <body>
+    <!-- Header: icons left, title + menu in the middle, login/logout right -->
+    <header class="site-header">
+      <div class="container-fluid px-4 px-lg-5">
+        <div class="row align-items-center">
+          <!-- Left side: the K logo (same picture as the browser-tab icon), links home -->
+          <div class="col-6 col-md-3 order-1 header-side">
+            <a class="logo-mark" href="{{ url_for('get_all_posts') }}" aria-label="Kwaku's Blog home">
+              <img src="{{ url_for('static', filename='assets/favicon-k-192.png') }}" alt="" />
+            </a>
+          </div>
+
+          <div class="col-12 col-md-6 order-3 order-md-2 text-center mt-3 mt-md-0">
+            <a class="site-title" href="{{ url_for('get_all_posts') }}">Kwaku's Blog</a>
+            <ul class="nav justify-content-center site-nav mt-3">
+              <li class="nav-item"><a class="nav-link" href="{{ url_for('get_all_posts') }}">Home</a></li>
+              <li class="nav-item"><a class="nav-link" href="{{ url_for('about') }}">About</a></li>
+              <li class="nav-item"><a class="nav-link" href="{{ url_for('contact') }}">Contact</a></li>
+            </ul>
+          </div>
+
+          <!-- Right side: Login/Register when logged out; your avatar, "Hi, name" and Log Out when logged in -->
+          <div class="col-6 col-md-3 order-2 order-md-3 header-side header-right label">
+            {% if not current_user.is_authenticated %}
+              <a href="{{ url_for('login') }}">Login</a>
+              <span>/</span>
+              <a href="{{ url_for('register') }}">Register</a>
+            {% else %}
+              <span class="header-greeting">
+                <img src="{{ current_user.avatar(40) }}" alt="" />
+                {# first name only; falls back to "there" if the name is empty #}
+                Hi, {{ (current_user.name.split() or ["there"])[0] }}
+                <span class="ms-2">/</span>
+              </span>
+              <a href="{{ url_for('logout') }}">Log Out</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </header>
+
+    {# Flash messages for every page (e.g. "Welcome back, Ama!" after logging in).
+       Pages that show their messages next to their own form (login, contact, post)
+       set flash_in_page = true at the top, so the messages don't show up here instead. #}
+    {% if not flash_in_page %}
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <div class="container-fluid px-4 px-lg-5 site-flash">
+          {% for message in messages %}
+            <p class="flash-msg" role="alert">{{ message }}</p>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endwith %}
+    {% endif %}

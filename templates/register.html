@@ -1,0 +1,18 @@
+{% set page_title = "Register" %}
+{% from "bootstrap5/form.html" import render_form %} {% block content %} {%
+include "header.html" %}
+
+<main class="py-5">
+  <div class="container px-4 px-lg-5">
+    <div class="row justify-content-center">
+      <div class="col-lg-6 col-md-8">
+        <h1 class="section-title">Register</h1>
+        <p class="lead mb-5">Start Contributing to the Blog!</p>
+        {{render_form(form, novalidate=True)}}
+        <p class="mt-4">Already registered? <a href="{{ url_for('login') }}">Log in</a>.</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+{% include "footer.html" %} {% endblock %}

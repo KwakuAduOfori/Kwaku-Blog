@@ -1,0 +1,27 @@
+    <!-- Footer-->
+    <footer class="site-footer">
+      <div class="container-fluid px-4 px-lg-5">
+        <div class="row align-items-center gy-3">
+          <div class="col-md-6">
+            <a class="site-title" href="{{ url_for('get_all_posts') }}">THE BLOG HAVEN</a>
+          </div>
+          <div class="col-md-6 text-md-end small">Enjoy your time</div>
+        </div>
+      </div>
+    </footer>
+    <!-- Fade-in on scroll: anything with class="reveal" fades up when it comes into view -->
+    <script>
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target); // only animate once
+          }
+        });
+      }, { threshold: 0.15 });
+      document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+    </script>
+    <!-- Bootstrap core JS-->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

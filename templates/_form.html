@@ -1,0 +1,38 @@
+{# Renders any Flask-WTF form with Tailwind classes.
+   Replaces Bootstrap-Flask's render_form and accepts the same arguments it was called with. #}
+{% macro render_form(form, novalidate=True, button_map=None) %}
+{# enctype="multipart/form-data" is needed so the browser actually sends files #}
+<form method="POST" enctype="multipart/form-data" {% if novalidate %}novalidate{% endif %} class="space-y-5">
+  {% for field in form %}
+    {% if field.type in ["CSRFTokenField", "HiddenField"] %}
+      {{ field() }}
+    {% elif field.type == "FileField" %}
+      <div>
+        {{ field.label(class="mb-1 block text-base text-muted") }}
+        {{ field(accept="image/*", class="block w-full text-base text-muted file:mr-4 file:cursor-pointer file:rounded file:border file:border-ink file:bg-paper file:px-4 file:py-2 file:font-mono file:text-sm file:text-ink hover:file:bg-ink hover:file:text-paper") }}
+        {% for error in field.errors %}
+          <p class="mt-1 text-sm text-rust">{{ error }}</p>
+        {% endfor %}
+      </div>
+    {% elif field.type == "SubmitField" %}
+      {{ field(class="btn-solid cursor-pointer") }}
+    {% else %}
+      <div>
+        {{ field.label(class="mb-1 block text-base text-muted") }}
+        {{ field(class="field-input") }}
+        {% for error in field.errors %}
+          <p class="mt-1 text-sm text-rust">{{ error }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endfor %}
+</form>
+{% endmacro %}
+
+{# Simple left-aligned page title used on login, register, about, contact and new-post pages #}
+{% macro page_header(title, subtitle) %}
+<header class="mx-auto w-full max-w-3xl px-5 pb-8 pt-14">
+  <h1 class="text-4xl font-semibold tracking-tight">{{ title }}</h1>
+  <p class="mt-2 text-muted">{{ subtitle }}</p>
+</header>
+{% endmacro %}

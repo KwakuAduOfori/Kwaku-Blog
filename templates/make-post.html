@@ -1,0 +1,55 @@
+{% set flash_in_page = true %}
+{% set page_title = "Edit Post" if is_edit else "New Post" %}
+{% from 'bootstrap5/form.html' import render_form %}
+{% block content %} {% include "header.html" %}
+
+<main class="py-5">
+  <div class="container px-4 px-lg-5">
+    <div class="row justify-content-center">
+      <div class="col-lg-8 col-md-10">
+        <!-- is_edit is passed in from the edit_post route -->
+        {% if is_edit %}
+          <h1 class="section-title">Edit Post</h1>
+        {% else %}
+          <h1 class="section-title">New Post</h1>
+        {% endif %}
+        <p class="lead mb-5">You're going to make a great blog post!</p>
+
+        <!-- Flash messages, e.g. "Please choose a cover image" -->
+        {% with messages = get_flashed_messages() %}
+          {% for message in messages %}
+            <p class="flash-msg mb-4" role="alert">{{ message }}</p>
+          {% endfor %}
+        {% endwith %}
+
+        <!-- When editing: show the current picture (current_img comes from the edit_post route) -->
+        {% if current_img %}
+        <div class="mb-4">
+          <p class="form-label mb-2">Current cover image</p>
+          <img src="{{ current_img }}" alt="" style="height: 160px; border-radius: 3px;" />
+          <p class="small mt-2">Choose a new picture below to replace it, or leave it empty to keep this one.</p>
+        </div>
+        {% endif %}
+
+        {{ render_form(form, novalidate=True, button_map={"submit": "primary"}) }}
+        {# CKEditor has to load AFTER the form: config() looks for the "body" text box,
+           which only exists once render_form has drawn it. Loading it before the form
+           made config() fail, so CKEditor started with default settings (and showed its
+           "version is not secure" notice, which config() normally switches off). #}
+        {{ ckeditor.load() }}
+        {{ ckeditor.config(name='body') }}
+
+        <script>
+          // Stop double-submits: once the form is sent, disable the button and show progress.
+          // (Uploading a phone photo can take a few seconds, which makes it easy to tap twice.)
+          document.querySelector("main form").addEventListener("submit", (event) => {
+            const button = event.target.querySelector('[type="submit"]');
+            button.disabled = true;
+            button.value = "Posting...";
+          });
+        </script>
+      </div>
+    </div>
+  </div>
+</main>
+{% include "footer.html" %} {% endblock %}

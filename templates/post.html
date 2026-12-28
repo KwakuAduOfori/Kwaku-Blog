@@ -1,0 +1,156 @@
+{% set flash_in_page = true %}
+{% set page_title = post.title %}
+{% include "header.html" %}
+
+<!-- Post header: title on the left, picture on the right -->
+<section class="hero">
+  <div class="container-fluid px-4 px-lg-5">
+    <div class="row align-items-center gy-5">
+      <div class="col-lg-6">
+        <p class="label">{{ post.date }}</p>
+        <h1>{{ post.title }}</h1>
+        <p class="lead mt-4">{{ post.subtitle }}</p>
+        <p class="mt-3">By {{ post.author.name }}</p>
+        <!-- Only the post's author (or the admin) sees the Edit button -->
+        {% if post.can_be_managed_by(current_user) %}
+        <a class="btn-pill mt-3" href="{{ url_for('edit_post', post_id=post.id) }}">Edit Post</a>
+        {% endif %}
+      </div>
+      <div class="col-lg-6 reveal">
+        <div class="img-frame"><img class="hero-img" src="{{ post.img_url }}" alt="" /></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Post Content -->
+<article>
+  <div class="container px-4 px-lg-5">
+    <div class="row justify-content-center">
+      <div class="col-md-10 col-lg-8 col-xl-7">
+        <div class="post-body">
+          {{ post.body|safe }}
+        </div>
+
+        <!-- Comments Area -->
+        <h2 class="section-title comments-head">Comments ({{ post.comments|length }})</h2>
+
+        <!-- Flash messages (e.g. "Comment deleted", "log in to comment") -->
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            {% for message in messages %}
+              <p class="flash-msg my-3" role="alert">{{ message }}</p>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <ul class="comment-list">
+          {% for comment in post.comments %}
+          <!-- id="comment-5" lets the page jump back to this comment after editing -->
+          <li id="comment-{{ comment.id }}">
+            <!-- avatar() is the method on the User class (Gravatar picture) -->
+            <img src="{{ comment.particular_user.avatar(50) }}" alt="" />
+            <div class="comment-text">
+              <span class="label">{{ comment.particular_user.name }}</span>
+              {# Comments are plain text now, so no |safe: Jinja escapes any HTML people type.
+                 Older comments were saved by CKEditor with <p> tags, striptags removes those. #}
+              {% if comment.text.startswith("<") %}
+                {% set comment_plain = comment.text|striptags %}
+              {% else %}
+                {% set comment_plain = comment.text %}
+              {% endif %}
+              <p class="plain-comment comment-shown">{{ comment_plain }}</p>
+
+              <!-- Only the person who wrote this comment sees Edit and Delete -->
+              {% if current_user.is_authenticated and current_user.id == comment.author_id %}
+              <!-- Edit form: hidden until you press Edit, then it replaces the comment text -->
+              <form action="{{ url_for('edit_comment', comment_id=comment.id) }}" method="POST" class="comment-edit" hidden>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <textarea name="text" class="comment-input" rows="2" maxlength="500" required>{{ comment_plain }}</textarea>
+                <div class="d-flex gap-2 mt-2">
+                  <button type="button" class="btn-pill btn-pill-small js-cancel-edit">Cancel</button>
+                  <button type="submit" class="btn-pill btn-pill-small btn-pill-solid">Save</button>
+                </div>
+              </form>
+
+              <div class="comment-tools d-flex gap-3 mt-2">
+                <button type="button" class="text-link label js-edit-comment">Edit</button>
+                <form action="{{ url_for('delete_comment', comment_id=comment.id) }}" method="POST">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <button type="submit" class="text-delete label" onclick="return confirm('Delete this comment?')">Delete</button>
+                </form>
+              </div>
+              {% endif %}
+            </div>
+          </li>
+          {% else %}
+          <li>No comments yet.</li>
+          {% endfor %}
+        </ul>
+
+        <!-- Comment box: one slim line with your avatar beside it.
+             Written by hand instead of render_form so it can look like YouTube's comment box. -->
+        <form method="POST" novalidate class="comment-box mt-4">
+          {{ form.csrf_token }}
+          {% if current_user.is_authenticated %}
+            <img src="{{ current_user.avatar(50) }}" alt="" />
+          {% else %}
+            <span class="avatar-blank"></span>
+          {% endif %}
+          <div class="flex-grow-1">
+            {{ form.comment(class="comment-input") }}
+            {% for error in form.comment.errors %}
+              <p class="comment-error">{{ error }}</p>
+            {% endfor %}
+            <!-- These buttons stay hidden until you tap into the box. The script below adds the class
+                 "is-open" to the form, so they stay visible even after the box loses focus
+                 (on phones, tapping a button takes focus away from the box first). -->
+            <div class="comment-actions">
+              <button type="reset" class="btn-pill btn-pill-small js-cancel-comment">Cancel</button>
+              {{ form.submit(class="btn-pill btn-pill-small btn-pill-solid") }}
+            </div>
+          </div>
+        </form>
+
+        <script>
+          // Edit / Cancel buttons on your own comments: swap between the text and the edit box
+          document.querySelectorAll(".comment-text").forEach((box) => {
+            const editButton = box.querySelector(".js-edit-comment");
+            if (!editButton) return; // not your comment
+            const shown = box.querySelector(".comment-shown");
+            const form = box.querySelector(".comment-edit");
+            const tools = box.querySelector(".comment-tools");
+            const textarea = form.querySelector("textarea");
+
+            editButton.addEventListener("click", () => {
+              shown.hidden = true; tools.hidden = true; form.hidden = false;
+              textarea.style.height = textarea.scrollHeight + "px";
+              textarea.focus();
+            });
+            form.querySelector(".js-cancel-edit").addEventListener("click", () => {
+              form.reset(); // puts the original text back
+              shown.hidden = false; tools.hidden = false; form.hidden = true;
+            });
+          });
+
+          // Open the Cancel / Comment buttons when you tap into the box, close them on Cancel
+          const commentForm = document.querySelector(".comment-box");
+          const commentInput = document.querySelector(".comment-box .comment-input");
+          commentInput.addEventListener("focus", () => commentForm.classList.add("is-open"));
+          commentForm.querySelector(".js-cancel-comment").addEventListener("click", () => {
+            commentForm.classList.remove("is-open");
+            commentInput.style.height = "";
+          });
+
+          // Auto-grow: start as one line, get taller as you type
+          commentInput.addEventListener("input", () => {
+            commentInput.style.height = "auto";
+            commentInput.style.height = commentInput.scrollHeight + "px";
+          });
+        </script>
+      </div>
+    </div>
+  </div>
+</article>
+
+{% include "footer.html" %}

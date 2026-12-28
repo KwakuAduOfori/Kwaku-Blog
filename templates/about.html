@@ -1,0 +1,44 @@
+{% set page_title = "About" %}
+{% include "header.html" %}
+
+<!-- Split layout like the home page: text left, picture right -->
+<section class="hero">
+  <div class="container-fluid px-4 px-lg-5">
+    <div class="row align-items-center gy-5">
+      <div class="col-lg-6">
+        <!-- Phones only (d-lg-none): a smaller copy of the photo on the right, the text wraps around it -->
+        <div class="img-frame about-photo-mobile d-lg-none">
+          <img class="hero-img" src="/static/assets/img/Blog%20author.jpeg" alt="A picture of me, Kwaku Adu Ofori, the developer" />
+        </div>
+        <h1>About Me</h1>
+        <p class="lead mt-4">This is who I am.</p>
+        <!-- Split into short paragraphs so it's easier to read -->
+        <div class="about-text">
+          <p>I'm Kwaku Adu Ofori, a computer science student building up my skills.</p>
+          <p>
+            A few years ago I focused solely on my grades. Then it occurred to me: I get good grades,
+            but what can I actually do? I realised I had no real skills, so when I started my first
+            year at KNUST, I decided to change that.
+          </p>
+          <p>
+            I picked up Angela Yu's 100 Days of Code: The Complete Python Pro Bootcamp. It brought the
+            change I'd been longing for, and I'll gladly keep pushing it to greater heights.
+          </p>
+          <p>Once again, I'm Kwaku. Let's do our best!</p>
+        </div>
+        <a class="btn-pill mt-3" href="{{ url_for('contact') }}">Get in touch</a>
+        <a class="btn-pill mt-3" href="https://github.com/KwakuAduOfori" target="_blank" rel="noopener">Reach me on GitHub</a>
+      </div>
+      <!-- Laptops only (d-none d-lg-block): the big photo in its own column on the right -->
+      <div class="col-lg-6 reveal d-none d-lg-block">
+        {# To use your own photo: save it as static/assets/img/me.jpg, then replace this src with
+           url_for('static', filename='assets/img/me.jpg') inside {{ }}. A portrait photo looks best here. #}
+        <div class="img-frame">
+          <img class="hero-img" src="/static/assets/img/Blog%20author.jpeg" alt="A picture of me, Kwaku Adu Ofori, the developer" />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% include "footer.html" %}

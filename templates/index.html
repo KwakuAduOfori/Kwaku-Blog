@@ -1,0 +1,111 @@
+{% include "header.html" %}
+
+<!-- Hero: big heading on the left, a photo on the right -->
+<section class="hero">
+  <div class="container-fluid px-4 px-lg-5">
+    <div class="row align-items-center gy-5">
+      <div class="col-lg-6">
+        <!-- <em> makes one word italic: an "accent" word, common in magazine-style headings -->
+        <h1>The Blog <em>Haven</em></h1>
+        <p class="lead mt-4">A place to share your thoughts for others to see. Try creating a post!</p>
+        <div class="hero-buttons mt-5">
+          <a class="btn-pill" href="#posts">Read the posts</a>
+          <!-- Any logged-in user can create a post -->
+          {% if current_user.is_authenticated %}
+          <a class="btn-pill btn-pill-solid" href="{{ url_for('add_new_post') }}">Create New Post</a>
+          {% endif %}
+        </div>
+      </div>
+      <!-- Only photos fade in (class="reveal"); text just shows -->
+      <div class="col-lg-6 reveal">
+        <div class="img-frame">
+          <img class="hero-img" src="https://images.unsplash.com/photo-1501618669935-18b6ecb13d6d?w=1600&q=85&auto=format&fit=crop" alt="An open notebook with a pencil" />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Posts: no cards. The newest post gets a big spot, the rest sit in a 3-column grid -->
+<section id="posts" class="pb-5">
+  <div class="container-fluid px-4 px-lg-5">
+    <div class="section-head">
+      <h2 class="section-title">Latest posts</h2>
+    </div>
+
+    {% for post in all_posts %}
+      {% if loop.first %}
+      <!-- Featured (newest) post: wide picture on the left, text on the right -->
+      <article class="featured row align-items-center gy-4">
+        <div class="col-lg-7">
+          <a class="img-frame reveal" href="{{ url_for('show_post', post_id=post.id) }}">
+            <img class="featured-img" src="{{ post.img_url }}" alt="" />
+          </a>
+        </div>
+        <div class="col-lg-5 ps-lg-5">
+          <!-- post.author is a User object (relationship), so .name gets the name -->
+          <p class="label meta-line">{{ post.date }} &middot; {{ post.author.name }}</p>
+          <h3 class="featured-title"><a href="{{ url_for('show_post', post_id=post.id) }}">{{ post.title }}</a></h3>
+          <p class="subtitle">{{ post.subtitle }}</p>
+          <a class="read-more label" href="{{ url_for('show_post', post_id=post.id) }}">Read the post &rarr;</a>
+          <!-- Only the post's author (or the admin) sees delete. It's a POST form with a csrf token -->
+          {% if post.can_be_managed_by(current_user) %}
+          <form action="{{ url_for('delete_post', post_id=post.id) }}" method="POST" class="d-inline ms-3">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button type="submit" class="text-delete label" onclick="return confirm('Delete this post?')">Delete</button>
+          </form>
+          {% endif %}
+        </div>
+      </article>
+
+      <div class="post-grid">
+      <div class="row gx-3 gx-md-5 gy-5">
+      {% else %}
+        <!-- Every other post: picture, small date line, title, subtitle -->
+        <!-- col-6: 2 posts per row on phones and tablets; col-lg-4: 3 per row on laptops -->
+        <article class="col-6 col-lg-4 post-item">
+          <a class="img-frame reveal" href="{{ url_for('show_post', post_id=post.id) }}">
+            <img class="card-img" src="{{ post.img_url }}" alt="" />
+          </a>
+          <p class="label meta-line mt-3">{{ post.date }} &middot; {{ post.author.name }}</p>
+          <h3><a href="{{ url_for('show_post', post_id=post.id) }}">{{ post.title }}</a></h3>
+          <p class="subtitle">{{ post.subtitle }}</p>
+          {% if post.can_be_managed_by(current_user) %}
+          <form action="{{ url_for('delete_post', post_id=post.id) }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button type="submit" class="text-delete label" onclick="return confirm('Delete this post?')">Delete</button>
+          </form>
+          {% endif %}
+        </article>
+      {% endif %}
+      {% if loop.last %}
+      </div>
+      </div>
+      {% endif %}
+    {% else %}
+      <p>No posts yet.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="band mt-5">
+  <div class="container-fluid px-4 px-lg-5">
+    <h2 class="mb-5">What I'm working on</h2>
+    <div class="row g-5">
+      <div class="col-md-4">
+        <h3>This blog</h3>
+        <p>Built with Flask during 100 Days of Code: users, posts, comments and a database. It had me really stressed, but I pulled through. We thank God for that!</p>
+      </div>
+      <div class="col-md-4">
+        <h3>A live translator</h3>
+        <p>Mmm, I have a certain annoying friend who likes to speak French a lot, and copying and pasting into Google back and forth gets tiring. So I'm working on a program to make translating faster.</p>
+      </div>
+      <div class="col-md-4">
+        <h3>A small online shop</h3>
+        <p>Yeah, an e-commerce website: front end, back end, a database and Paystack payments.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% include "footer.html" %}
