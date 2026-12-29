@@ -64,9 +64,11 @@
         <!-- Every other post: picture, small date line, title, subtitle -->
         <!-- col-12: each post takes the whole row on phones and tablets; col-lg-4: 3 per row on laptops -->
         <article class="col-12 col-lg-4 post-item">
-          <a class="img-frame reveal" href="{{ url_for('show_post', post_id=post.id) }}">
-            <img class="card-img" src="{{ post.img_url }}" alt="" />
-          </a>
+          <div class="photo-slot">
+            <a class="img-frame reveal" href="{{ url_for('show_post', post_id=post.id) }}">
+              <img class="card-img" src="{{ post.img_url }}" alt="" />
+            </a>
+          </div>
           <p class="label meta-line mt-3">{{ post.date }} &middot; {{ post.author.name }}</p>
           <h3><a href="{{ url_for('show_post', post_id=post.id) }}">{{ post.title }}</a></h3>
           <p class="subtitle">{{ post.subtitle }}</p>

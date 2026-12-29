@@ -198,15 +198,19 @@ a.img-frame:hover img { transform: scale(1.03); }
 /* Featured (newest) post */
 .featured { margin-bottom: 6rem; }
 /* Show the whole photo in its own shape instead of cropping to the middle */
-.featured .img-frame { width: fit-content; max-width: 100%; }
-.featured-img { display: block; max-width: 100%; height: auto; max-height: 80vh; }
+.featured .img-frame, .post-photo { width: fit-content; max-width: 100%; }
+.post-photo { margin-inline: auto; }
+.featured-img, .post-photo img { display: block; max-width: 100%; height: auto; max-height: 80vh; }
 .featured-title { font-size: clamp(2.6rem, 4.5vw, 4rem); line-height: 0.95; margin-bottom: 1rem; }
 .featured-title a, .post-item h3 a { text-decoration: none; }
 .featured-title a:hover, .post-item h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
 
 /* The rest of the posts */
 .post-grid { border-top: 1px solid var(--line); padding-top: 3rem; }
-.post-item .card-img { aspect-ratio: 4 / 5; }
+/* Laptops: every photo shrinks to fit the same height, so nothing is cut off and the titles line up */
+.photo-slot { height: 26rem; display: flex; align-items: flex-end; }
+.photo-slot .img-frame { max-width: 100%; }
+.post-item .card-img { display: block; width: auto; max-width: 100%; height: auto; max-height: 26rem; aspect-ratio: auto; }
 .post-item h3 { font-size: 2rem; line-height: 1; margin: 0.2rem 0 0.6rem; }
 
 .read-more { text-decoration: none; border-bottom: 1px solid var(--ink); padding-bottom: 2px; }
@@ -340,8 +344,9 @@ a.img-frame:hover { box-shadow: var(--shadow-photo-hover); transform: translateY
 
 /* One post per row: photos fill the width and keep their own shape (only very tall ones get trimmed) */
 @media (max-width: 991px) {
-  .featured .img-frame { width: 100%; }
-  .featured-img, .post-item .card-img {
+  .photo-slot { display: block; height: auto; }
+  .featured .img-frame, .post-photo { width: 100%; }
+  .featured-img, .post-photo img, .post-item .card-img {
     display: block; width: 100%; height: auto;
     aspect-ratio: auto; max-height: 125vw; object-fit: cover;
   }
